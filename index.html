@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>B2B churn early warning</title>
+<style>
+:root { --ink:#1d2329; --soft:#5a6570; --line:#d8dde2; --paper:#fff; --bg:#f1f3f5;
+  --accent:#0b5c6b; --left:#a8321f; --ok:#5a6570; }
+* { box-sizing:border-box; }
+body { margin:0; background:var(--bg); color:var(--ink);
+  font:16px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif; }
+main { max-width:900px; margin:0 auto; padding:32px 20px 48px; }
+h1 { font-size:1.75rem; line-height:1.2; margin:0 0 8px; }
+h2 { font-size:1.1rem; margin:0; }
+p { margin:0 0 12px; }
+a { color:var(--accent); }
+.soft { color:var(--soft); }
+.panel { background:var(--paper); border:1px solid var(--line); border-radius:8px;
+  padding:20px; margin-top:20px; }
+.controls { display:grid; grid-template-columns:180px 1fr; gap:20px; }
+label { font-weight:600; display:block; }
+select, button { font:inherit; min-height:44px; padding:8px 14px; border-radius:6px;
+  border:1px solid #83909b; background:var(--paper); color:var(--ink); }
+select { width:100%; margin-top:4px; }
+input[type=range] { width:100%; height:44px; margin:4px 0 0;
+  accent-color:var(--accent); }
+button { cursor:pointer; }
+button.main { background:var(--accent); border-color:var(--accent); color:#fff; }
+:focus-visible { outline:3px solid #2b6cb0; outline-offset:2px; }
+.score { margin:16px 0 0; }
+.head { display:flex; flex-wrap:wrap; gap:12px; justify-content:space-between;
+  align-items:center; }
+ol { list-style:none; margin:16px 0 0; padding:0; }
+li { display:grid; grid-template-columns:78px 130px 1fr auto; gap:4px 18px;
+  align-items:center; padding:12px 0; border-top:1px solid var(--line); }
+.id { font-weight:650; }
+.risk { text-align:right; font-variant-numeric:tabular-nums; }
+.risk b { font-size:1.15rem; }
+svg { display:block; width:130px; height:34px; }
+svg rect { fill:#9fb3bd; } svg rect.now { fill:var(--accent); }
+.after { grid-column:1/-1; font-size:.94rem; color:var(--ok); }
+.after.yes { color:var(--left); font-weight:600; }
+@media (max-width:640px) {
+  .controls { grid-template-columns:1fr; gap:12px; }
+  li { grid-template-columns:1fr auto; }
+  li .risk { grid-column:2; grid-row:1; }
+  li svg { grid-column:1; grid-row:2; }
+  li .signals { grid-column:1/-1; }
+}
+</style>
+</head>
+<body>
+<main>
+  <h1>Which customers should the sales team call this month?</h1>
+  <p class="soft">The list was made with what was known at the end of the month. Then
+    you can check who really stopped buying. All data is fictional.</p>
+
+  <section class="panel">
+    <div class="controls">
+      <label>End of month <select id="month"></select></label>
+      <label><span id="calls"></span>
+        <input id="capacity" type="range" min="10" max="100" step="10" value="30">
+      </label>
+    </div>
+    <p class="score" id="score" aria-live="polite"></p>
+  </section>
+
+  <section class="panel">
+    <div class="head">
+      <h2>Customers to call</h2>
+      <button class="main" id="reveal"></button>
+    </div>
+    <ol id="items"></ol>
+  </section>
+
+  <section class="panel">
+    <p><b>How good is it?</b> With 30 calls a month, about 3 in 10 customers on the list
+      left. That is almost 8 times better than calling at random, and close to a simple
+      rule: call whoever fell the most.</p>
+    <a href="https://github.com/wesleyosouza1/b2b-churn-early-warning">Code, results and
+      limitations</a>
+  </section>
+</main>
+<script src="demo_data.js"></script>
+<script>
+const $ = id => document.getElementById(id);
+const NAMES = "January February March April May June July August September October"
+  .split(" ").concat("November", "December");
+let revealed = false;
+
+function add(parent, tag, className, text) {
+  const node = parent.appendChild(document.createElement(tag));
+  node.className = className;
+  node.textContent = text;
+  return node;
+}
+
+function bars(history) {
+  const max = Math.max(...history, 1);
+  const rects = history.map((value, i) => {
+    if (value === null) return "";
+    const height = Math.max(1, value / max * 32);
+    const now = i === history.length - 1 ? ' class="now"' : "";
+    return `<rect${now} x="${i * 11}" y="${34 - height}" width="8" height="${height}"/>`;
+  });
+  return `<svg viewBox="0 0 130 34" role="img" aria-label="Orders in the last months: ${
+    history.filter(value => value !== null).join(", ")}">${rects.join("")}</svg>`;
+}
+
+function show() {
+  const customers = MONTHS[$("month").value], calls = +$("capacity").value;
+  const list = customers.slice(0, calls), leaving = customers.filter(c => c.left);
+  $("calls").textContent = `Calls the team can make: ${calls}`;
+  $("score").textContent = revealed
+    ? `${leaving.length} of ${customers.length} customers left in the next three months. ` +
+      `This list had ${list.filter(c => c.left).length} of them. Calling whoever fell ` +
+      `the most would have reached ${leaving.filter(c => c.rule <= calls).length}.`
+    : `${customers.length} active customers this month.`;
+  $("reveal").textContent = revealed ? "Hide who left" : "Show who left";
+  $("items").replaceChildren();
+  for (const customer of list) {
+    const row = add($("items"), "li", "", "");
+    add(row, "span", "id", customer.id);
+    row.insertAdjacentHTML("beforeend", bars(customer.history));
+    add(row, "span", "signals soft", customer.signals.join(". ") || "No clear signal");
+    const risk = add(row, "span", "risk", "");
+    add(risk, "b", "", `${Math.round(customer.risk * 100)}%`);
+    risk.append(" risk");
+    if (revealed) add(row, "span", customer.left ? "after yes" : "after",
+      customer.left ? "Left in the next three months." : "Did not leave in that period.");
+  }
+}
+
+for (const month of Object.keys(MONTHS)) {
+  const [year, number] = month.split("-");
+  $("month").add(new Option(`${NAMES[number - 1]} ${year}`, month));
+}
+$("month").onchange = show;
+$("capacity").oninput = show;
+$("reveal").onclick = () => { revealed = !revealed; show(); };
+show();
+</script>
+</body>
+</html>

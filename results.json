@@ -1,0 +1,31 @@
+{
+  "months": [
+    "2024-02",
+    "2024-07"
+  ],
+  "customers_per_month": 467,
+  "churn_rate": 0.0368,
+  "calls_per_month": 30,
+  "biggest_drop": {
+    "precision": 0.2778,
+    "recall": 0.4854,
+    "customers_warned": 27,
+    "customers_left": 45,
+    "roc_auc": 0.7799,
+    "pr_auc": 0.3056
+  },
+  "logistic": {
+    "precision": 0.2889,
+    "recall": 0.5049,
+    "customers_warned": 28,
+    "customers_left": 45,
+    "roc_auc": 0.808,
+    "pr_auc": 0.4049,
+    "average_risk": 0.0292,
+    "brier": 0.0293,
+    "precision_gain_95": [
+      -0.0321,
+      0.0532
+    ]
+  }
+}
