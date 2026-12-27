@@ -1,5 +1,7 @@
 # B2B churn early warning
 
+[![Tests](https://github.com/wesleyosouza1/b2b-churn-early-warning/actions/workflows/tests.yml/badge.svg)](https://github.com/wesleyosouza1/b2b-churn-early-warning/actions/workflows/tests.yml)
+
 Every month, lists the business customers most likely to stop buying in the next three
 months, so that the sales team can call them in time.
 
