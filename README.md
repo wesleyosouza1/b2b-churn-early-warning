@@ -115,6 +115,6 @@ python scripts/build_map.py # refreshes the map after code changes
 
 **Wesley Oliveira de Souza**, Data Scientist.
 
-I created the original models of the real project and was responsible for its migration
-to a new platform and the retraining of the models. The [case study](CASE_STUDY.md) covers its architecture
-and results.
+I rebuilt the models of the real project, which already had an earlier version, and led
+their migration to a new platform. The [case study](CASE_STUDY.md) covers the
+architecture and results.

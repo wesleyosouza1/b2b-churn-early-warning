@@ -8,9 +8,9 @@ belong to the fictional version, not to this project.
 
 A diagnostics company processes samples for partner laboratories. When a partner starts
 sending them somewhere else, there is no cancellation: the samples just stop coming. The
-project tells the sales team, every month, which partners are at risk. I created
-the original models and later led the migration to a new platform and the retraining.
-The project is in use.
+project tells the sales team, every month, which partners are at risk. An
+earlier version already existed. I rebuilt the models and led the migration to a new
+platform. The project is in use.
 
 ## Architecture
 
